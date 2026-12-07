@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Paletes CCN</title>
+<meta name="theme-color" content="#FFFFFF">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Paletes CCN">
+<style>
+  :root{--am:#FFB405;--la:#FF541A;--ve:#E11B22;--ci:#6D6E70;--pri:#D63A0A;--pri2:#B32F06;--tx:#2b2c2e;--fundo:#F6F4F1;--borda:#E4DFD8}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--fundo);color:var(--tx);font-size:16px}
+  header{background:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  header .marca{display:flex;align-items:center;gap:10px}
+  header .logo{height:44px;width:auto}
+  header b{font-size:15px;color:var(--tx)} header small{display:block;color:var(--ci);font-size:12px;margin-top:2px}
+  header button{background:#fff;color:var(--ci);border:1px solid var(--borda);border-radius:8px;padding:7px 12px;font-size:13px}
+  .faixa{height:5px;background:linear-gradient(90deg,var(--am) 0 33.3%,var(--la) 33.3% 66.6%,var(--ve) 66.6% 100%)}
+  main{padding:14px;max-width:520px;margin:0 auto}
+  .card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;border:1px solid var(--borda)}
+  .ent{cursor:pointer;border-left:5px solid var(--la)} .ent:active{background:#FFF8F2}
+  .lin{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .tag{font-size:12px;padding:4px 10px;border-radius:20px;white-space:nowrap;font-weight:bold}
+  .pend{background:#FFF1D6;color:#8A5A00} .ok{background:#E3F4E6;color:#1E7A35} .nao{background:#FDE3E3;color:#B3151B}
+  .sub{color:var(--ci);font-size:14px;margin-top:6px;line-height:1.45}
+  label{display:block;font-size:14px;color:#4a4b4e;margin:14px 0 5px;font-weight:bold}
+  input,select,textarea{width:100%;font-size:17px;padding:12px;border:1px solid #CFC9C1;border-radius:10px;background:#fff;color:var(--tx)}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--la);box-shadow:0 0 0 3px rgba(255,84,26,.18)}
+  input.erro,select.erro,textarea.erro{border:2px solid var(--ve)}
+  .msgerro{color:#B3151B;font-size:13px;margin-top:4px;min-height:0}
+  .btn{display:block;width:100%;padding:15px;border:none;border-radius:12px;font-size:17px;font-weight:bold;margin-top:14px;background:var(--pri);color:#fff}
+  .btn:active{background:var(--pri2)}
+  .btn2{background:#fff;color:var(--tx);border:1px solid #CFC9C1;font-weight:normal}
+  .btn3{background:#fff;color:#B3151B;border:1px solid #E9A3A5;font-weight:normal}
+  .tit{font-size:16px;font-weight:bold;color:var(--tx);margin:18px 0 8px}
+  .aviso{padding:12px 14px;border-radius:12px;margin-bottom:12px;font-size:15px}
+  .aviso.ok{background:#E3F4E6;color:#1E5E2C} .aviso.err{background:#FDE3E3;color:#8E1216}
+  .foto img{max-width:100%;border-radius:10px;margin-top:8px}
+  .vazio{color:var(--ci);text-align:center;padding:20px}
+  table{width:100%;font-size:15px;border-collapse:collapse} td{padding:6px 0;border-bottom:1px solid #F0ECE6} td:last-child{text-align:right;font-weight:bold}
+  .boasvindas{text-align:center;padding:22px 16px 6px} .boasvindas svg{width:150px;height:auto}
+  .boasvindas p{color:var(--ci);margin:10px 0 0;font-size:14px}
+  .carregando{position:fixed;inset:0;background:rgba(246,244,241,.85);display:none;align-items:center;justify-content:center;font-size:17px;color:var(--pri);font-weight:bold}
+</style>
+</head>
+<body>
+<header><div class="marca"><svg class="logo" aria-label="Cerâmica Cidade Nova" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="18 40 189 158">
+<g fill="none" stroke-width="11" stroke-linejoin="miter" stroke-miterlimit="4" stroke-linecap="butt">
+<path stroke="#FFB405" d="M90.71,69.71 L80.00,59.00 L57.90,81.10 A14,14 0 0 0 57.90,100.90 L80.00,123.00 L90.71,112.29"/>
+<path stroke="#FF541A" d="M123.01,69.71 L112.30,59.00 L80.30,91.00 L112.30,123.00 L147.80,87.50"/>
+<path stroke="#E11B22" d="M101.89,101.71 L144.60,59.00 L166.70,81.10 A14,14 0 0 1 166.70,100.90 L141.30,126.30"/>
+</g>
+<path fill="#6D6E70" d="M64.41618497109826 154.84104046242774Q62.92774566473989 155.14450867052022 61.74277456647399 155.14450867052022Q60.55780346820809 155.14450867052022 59.828034682080926 154.8193641618497Q59.09826589595376 154.4942196531792 58.70086705202313 153.80780346820808Q58.30346820809249 153.121387283237 58.15173410404624 152.23265895953756Q58.0 151.34393063583815 58.0 150.014450867052Q58.0 148.6849710982659 58.15173410404624 147.78179190751445Q58.30346820809249 146.878612716763 58.70086705202313 146.1849710982659Q59.09826589595376 145.49132947976878 59.820809248554916 145.1734104046243Q60.54335260115607 144.85549132947978 61.699421965317924 144.85549132947978Q62.85549132947977 144.85549132947978 64.41618497109826 145.1734104046243L64.3728323699422 146.11271676300578Q62.91329479768786 145.85260115606937 61.77167630057804 145.85260115606937Q60.18208092485549 145.85260115606937 59.66907514450867 146.7991329479769Q59.15606936416185 147.7456647398844 59.15606936416185 150.02890173410404Q59.15606936416185 151.17052023121389 59.25 151.86416184971097Q59.343930635838156 152.55780346820808 59.61849710982659 153.11416184971097Q59.89306358381503 153.67052023121389 60.42052023121387 153.90895953757226Q60.94797687861272 154.14739884393063 61.96676300578035 154.14739884393063Q62.98554913294798 154.14739884393063 64.3728323699422 153.88728323699422ZM72.61767134599505 155.0V145.0H78.70148637489679V145.98265895953756H73.73038810900083V149.4364161849711H77.8344343517754V150.40462427745663H73.73038810900083V154.01734104046244H78.70148637489679V155.0ZM88.10239471511147 151.17052023121389V155.0H86.9896779521057V145.0H90.68909991742362Q92.27869529314616 145.0 93.08071841453344 145.73699421965318Q93.88274153592073 146.47398843930637 93.88274153592073 148.03468208092485Q93.88274153592073 150.34682080924856 92.04748142031379 150.93930635838151L93.96944673823286 155.0H92.7411230388109L90.93476465730801 151.17052023121389ZM90.70355078447564 150.1878612716763Q92.7411230388109 150.1878612716763 92.7411230388109 148.08526011560693Q92.7411230388109 145.98265895953756 90.68909991742362 145.98265895953756H88.10239471511147V150.1878612716763ZM101.39058629232039 155.0 104.13625103220478 145.0H106.56399669694467L109.30966143682906 155.0H108.2113955408753L107.48885218827415 152.4277456647399H103.2113955408753L102.48885218827415 155.0ZM104.97440132122213 145.95375722543352 103.45706028075969 151.4306358381503H107.24318744838976L105.72584640792732 145.95375722543352ZM102.92237819983484 143.5693641618497 104.85879438480595 141.6184971098266H105.79810074318745L107.73451692815854 143.5693641618497H106.5206440957886L105.3356729975227 142.41329479768785L104.13625103220478 143.5693641618497ZM117.26548307184146 155.0V145.0H119.27415359207268L122.1065235342692 153.45375722543352L124.93889347646574 145.0H126.94756399669696V155.0H125.83484723369116V146.1849710982659H125.63253509496285L122.7279108175062 154.6387283236994H121.48513625103222L118.58051197357557 146.1849710982659H118.37819983484724V155.0ZM135.78488852188275 155.0V145.0H136.89760528488853V155.0ZM151.76094137076797 154.84104046242774Q150.2725020644096 155.14450867052022 149.08753096614367 155.14450867052022Q147.90255986787778 155.14450867052022 147.17279108175063 154.8193641618497Q146.44302229562345 154.4942196531792 146.04562345169282 153.80780346820808Q145.6482246077622 153.121387283237 145.49649050371596 152.23265895953756Q145.3447563996697 151.34393063583815 145.3447563996697 150.014450867052Q145.3447563996697 148.6849710982659 145.49649050371596 147.78179190751445Q145.6482246077622 146.878612716763 146.04562345169282 146.1849710982659Q146.44302229562345 145.49132947976878 147.16556564822463 145.1734104046243Q147.88810900082578 144.85549132947978 149.04417836498763 144.85549132947978Q150.20024772914948 144.85549132947978 151.76094137076797 145.1734104046243L151.7175887696119 146.11271676300578Q150.25805119735756 145.85260115606937 149.11643270024774 145.85260115606937Q147.5268373245252 145.85260115606937 147.01383154417837 146.7991329479769Q146.50082576383156 147.7456647398844 146.50082576383156 150.02890173410404Q146.50082576383156 151.17052023121389 146.5947563996697 151.86416184971097Q146.68868703550785 152.55780346820808 146.9632535094963 153.11416184971097Q147.23781998348474 153.67052023121389 147.7652766308836 153.90895953757226Q148.2927332782824 154.14739884393063 149.31151940545004 154.14739884393063Q150.33030553261767 154.14739884393063 151.7175887696119 153.88728323699422ZM159.08092485549136 155.0 161.82658959537576 145.0H164.25433526011562L167.00000000000003 155.0H165.90173410404628L165.1791907514451 152.4277456647399H160.90173410404628L160.1791907514451 155.0ZM162.6647398843931 145.95375722543352 161.14739884393066 151.4306358381503H164.93352601156073L163.4161849710983 145.95375722543352Z"/>
+<path fill="#6D6E70" d="M45.79705882352941 183.69264705882352Q42.83529411764706 184.33529411764707 40.46029411764706 184.33529411764707Q38.08529411764706 184.33529411764707 36.660294117647055 183.7485294117647Q35.23529411764706 183.16176470588235 34.425 181.8764705882353Q33.61470588235294 180.59117647058824 33.307352941176475 178.85882352941178Q33.0 177.1264705882353 33.0 174.5Q33.0 168.99558823529412 34.55073529411764 166.8301470588235Q36.101470588235294 164.66470588235293 40.26470588235294 164.66470588235293Q42.66764705882353 164.66470588235293 45.825 165.4191176470588L45.71323529411765 168.49264705882354Q42.94705882352942 168.0735294117647 41.11691176470589 168.0735294117647Q39.286764705882355 168.0735294117647 38.50441176470588 168.5625Q37.72205882352941 169.0514705882353 37.34485294117647 170.42058823529413Q36.96764705882353 171.78970588235293 36.96764705882353 175.08676470588233Q36.96764705882353 178.38382352941176 37.736029411764704 179.65514705882353Q38.504411764705885 180.9264705882353 40.809558823529414 180.9264705882353Q43.11470588235294 180.9264705882353 45.71323529411765 180.53529411764706ZM48.153970588235296 184.0V165.0H52.00985294117647V184.0ZM61.77117647058824 184.0H55.37264705882353V165.0H61.77117647058824Q64.23 165.0 65.82264705882353 165.51691176470587Q67.41529411764706 166.03382352941176 68.29544117647059 167.22132352941176Q69.17558823529411 168.40882352941176 69.51088235294117 170.01544117647057Q69.84617647058823 171.62205882352941 69.84617647058823 174.19264705882352Q69.84617647058823 176.76323529411764 69.53882352941176 178.45367647058822Q69.2314705882353 180.14411764705883 68.37926470588235 181.4713235294118Q67.52705882352942 182.79852941176472 65.9064705882353 183.39926470588236Q64.28588235294117 184.0 61.77117647058824 184.0ZM65.82264705882353 176.4558823529412Q65.8785294117647 175.56176470588235 65.8785294117647 173.98308823529413Q65.8785294117647 172.40441176470588 65.76676470588235 171.45441176470587Q65.655 170.50441176470588 65.23588235294118 169.7220588235294Q64.81676470588235 168.93970588235294 63.9925 168.64632352941175Q63.16823529411765 168.35294117647058 61.77117647058824 168.35294117647058H59.228529411764704V180.64705882352942H61.77117647058824Q63.86676470588235 180.64705882352942 64.81676470588235 179.58529411764707Q65.62705882352941 178.71911764705882 65.82264705882353 176.4558823529412ZM70.83397058823529 184.0 75.1089705882353 165.0H82.42955882352942L86.70455882352941 184.0H82.84867647058823L82.09426470588235 180.56323529411765H75.44426470588235L74.68985294117647 184.0ZM78.09867647058823 168.18529411764706 76.17073529411765 177.21029411764707H81.36779411764707L79.43985294117647 168.18529411764706ZM94.87323529411765 184.0H88.47470588235294V165.0H94.87323529411765Q97.33205882352941 165.0 98.92470588235294 165.51691176470587Q100.51735294117647 166.03382352941176 101.39750000000001 167.22132352941176Q102.27764705882353 168.40882352941176 102.6129411764706 170.01544117647057Q102.94823529411765 171.62205882352941 102.94823529411765 174.19264705882352Q102.94823529411765 176.76323529411764 102.64088235294118 178.45367647058822Q102.3335294117647 180.14411764705883 101.48132352941175 181.4713235294118Q100.62911764705882 182.79852941176472 99.0085294117647 183.39926470588236Q97.38794117647059 184.0 94.87323529411765 184.0ZM98.92470588235294 176.4558823529412Q98.98058823529412 175.56176470588235 98.98058823529412 173.98308823529413Q98.98058823529412 172.40441176470588 98.86882352941177 171.45441176470587Q98.7570588235294 170.50441176470588 98.3379411764706 169.7220588235294Q97.91882352941177 168.93970588235294 97.09455882352941 168.64632352941175Q96.27029411764705 168.35294117647058 94.87323529411765 168.35294117647058H92.33058823529412V180.64705882352942H94.87323529411765Q96.96882352941176 180.64705882352942 97.91882352941177 179.58529411764707Q98.72911764705883 178.71911764705882 98.92470588235294 176.4558823529412ZM105.52867647058822 184.0V165.0H117.82279411764705V168.35294117647058H109.3845588235294V172.7955882352941H116.14632352941176V176.09264705882353H109.3845588235294V180.64705882352942H117.82279411764705V184.0ZM125.61014705882351 184.0V165.0H132.1204411764706L136.70279411764704 180.64705882352942H136.98220588235293V165.0H140.8380882352941V184.0H134.4954411764706L129.7454411764706 168.35294117647058H129.4660294117647V184.0ZM148.15455882352938 179.51544117647057Q148.97882352941176 180.98235294117646 151.24205882352942 180.98235294117646Q153.50529411764705 180.98235294117646 154.3295588235294 179.51544117647057Q155.15382352941177 178.04852941176472 155.15382352941177 174.59779411764708Q155.15382352941177 171.14705882352942 154.31558823529411 169.58235294117648Q153.47735294117646 168.01764705882354 151.24205882352942 168.01764705882354Q149.00676470588235 168.01764705882354 148.1685294117647 169.58235294117648Q147.33029411764704 171.14705882352942 147.33029411764704 174.59779411764708Q147.33029411764704 178.04852941176472 148.15455882352938 179.51544117647057ZM157.34720588235294 181.97426470588238Q155.57294117647058 184.33529411764707 151.24205882352942 184.33529411764707Q146.91117647058823 184.33529411764707 145.13691176470587 181.97426470588238Q143.3626470588235 179.61323529411766 143.3626470588235 174.58382352941177Q143.3626470588235 169.5544117647059 145.13691176470587 167.10955882352943Q146.91117647058823 164.66470588235293 151.24205882352942 164.66470588235293Q155.57294117647058 164.66470588235293 157.34720588235294 167.10955882352943Q159.1214705882353 169.5544117647059 159.1214705882353 174.58382352941177Q159.1214705882353 179.61323529411766 157.34720588235294 181.97426470588238ZM171.92838235294116 165.0H175.97985294117646L171.56514705882353 184.0H164.44014705882353L160.02544117647057 165.0H164.07691176470587L167.37397058823527 180.64705882352942H168.63132352941176ZM176.12941176470588 184.0 180.40441176470588 165.0H187.725L192.0 184.0H188.14411764705883L187.38970588235296 180.56323529411765H180.73970588235295L179.98529411764707 184.0ZM183.39411764705883 168.18529411764706 181.46617647058824 177.21029411764707H186.66323529411764L184.73529411764707 168.18529411764706Z"/>
+</svg><div><b>Controle de paletes</b><small id="quem">Cerâmica Cidade Nova</small></div></div><button id="sair" style="display:none" onclick="sair()">Sair</button></header>
+<div class="faixa"></div>
+<script>window.addEventListener("error", function (e) { var t = document.getElementById("tela"); if (t) t.innerHTML = "<div class=\"aviso err\">Erro no app: " + e.message + "</div>"; });</script>
+<main id="tela"><div class="card vazio">Carregando...</div></main>
+<div class="carregando" id="carr">Enviando...</div>
+<script>
+const LOGO = document.querySelector('header .logo').outerHTML.replace('class="logo"', '');
+let TOKEN = null, MOT = '', DADOS = null, ATUAL = null, FOTO = null, CLIENTES = null, AVISO = null;
+try { TOKEN = localStorage.getItem('pp_token'); MOT = localStorage.getItem('pp_mot') || ''; } catch (e) {}
+
+const API = 'https://script.google.com/macros/s/AKfycbxBOzWx8BcNm6rECcHI6J4HYJtyOGg5UndGKdLNXM_HkpKQjA22qA5olNGI5y8_20AHGA/exec';
+async function chamar(fn, ...args) {
+  let r;
+  try {
+    r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ acao: fn, args: args }) });
+  } catch (e) { throw new Error('Sem internet. Confira o sinal e tente de novo.'); }
+  let j;
+  try { j = await r.json(); } catch (e) { throw new Error('O servidor não respondeu. Tente de novo.'); }
+  if (!j.ok) throw new Error(j.erro || 'Erro ao enviar.');
+  return j.dados;
+}
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function carregando(on, txt) { const c = document.getElementById('carr'); c.textContent = txt || 'Enviando...'; c.style.display = on ? 'flex' : 'none'; }
+function tela(html) { document.getElementById('tela').innerHTML = html; window.scrollTo(0, 0); }
+function avisoHtml() { if (!AVISO) return ''; const a = AVISO; AVISO = null; return '<div class="aviso ' + a.tipo + '">' + esc(a.txt) + '</div>'; }
+function erroCampo(id, txt) {
+  const el = document.getElementById(id), m = document.getElementById(id + '_e');
+  if (el) el.classList.toggle('erro', !!txt); if (m) m.textContent = txt || '';
+  return !!txt;
+}
+function falhou(e) {
+  carregando(false);
+  const msg = (e && e.message) ? e.message.replace(/^Exception: /, '') : 'Não foi possível enviar. Confira a internet e tente de novo.';
+  if (/sessão expirou/i.test(msg)) { sair(); AVISO = { tipo: 'err', txt: msg }; telaLogin(); return; }
+  const box = document.getElementById('erroGeral'); if (box) { box.textContent = msg; box.style.display = 'block'; window.scrollTo(0, 0); } else alert(msg);
+}
+
+function telaLogin() {
+  document.querySelector('header').style.display = 'none';
+  document.getElementById('sair').style.display = 'none';
+  document.getElementById('quem').textContent = 'Cerâmica Cidade Nova';
+  tela('<div class="boasvindas">' + LOGO + '<p>Registro de entregas e paletes</p></div>' + avisoHtml() + `<div class="card"><div class="tit" style="margin-top:0">Entrar</div>
+    <div id="erroGeral" class="aviso err" style="display:none"></div>
+    <label>Usuário</label><input id="u" autocomplete="username" autocapitalize="none">
+    <div class="msgerro" id="u_e"></div>
+    <label>Senha</label><input id="s" type="password" autocomplete="current-password">
+    <div class="msgerro" id="s_e"></div>
+    <button class="btn" onclick="entrar()">Entrar</button></div>`);
+}
+async function entrar() {
+  const u = document.getElementById('u').value.trim(), s = document.getElementById('s').value;
+  let ruim = erroCampo('u', u ? '' : 'Informe o usuário.'); ruim = erroCampo('s', s ? '' : 'Informe a senha.') || ruim;
+  if (ruim) return;
+  carregando(true, 'Entrando...');
+  try {
+    const r = await chamar('pp_login', u, s);
+    TOKEN = r.token; MOT = r.motorista;
+    try { localStorage.setItem('pp_token', TOKEN); localStorage.setItem('pp_mot', MOT); } catch (e) {}
+    await lista();
+  } catch (e) { falhou(e); }
+}
+function sair() { TOKEN = null; try { localStorage.removeItem('pp_token'); localStorage.removeItem('pp_mot'); } catch (e) {} telaLogin(); }
+
+async function lista() {
+  carregando(true, 'Carregando...');
+  try { DADOS = await chamar('pp_listar', TOKEN); } catch (e) { return falhou(e); }
+  carregando(false);
+  MOT = DADOS.motorista;
+  document.getElementById('quem').textContent = MOT;
+  document.getElementById('sair').style.display = 'block';
+  document.querySelector('header').style.display = 'flex';
+  const p = DADOS.pendentes, f = DADOS.feitas;
+  let h = avisoHtml() + `<div class="tit" style="margin-top:4px">Minhas entregas (${p.length})</div>`;
+  if (!p.length) h += '<div class="card vazio">Nenhuma entrega programada para você.</div>';
+  p.forEach((e, i) => h += `<div class="card ent" onclick="abrir(${i})"><div class="lin"><b>${esc(e.cliente)}</b><span class="tag pend">Pendente</span></div>
+     <div class="sub">${esc(e.data)} · Pedido ${esc(e.pedido)} · ${esc(e.cidade)}<br>Deixar <b>${e.qtd}</b> paletes</div></div>`);
+  h += `<button class="btn btn2" onclick="coleta()">Coleta avulsa (só recolher paletes)</button>
+        <button class="btn btn2" onclick="lista()">Atualizar lista</button>`;
+  if (f.length) {
+    h += '<div class="tit">Feitas hoje</div>';
+    f.forEach(e => { const nao = /N.O ENTREGUE/i.test(e.status), col = /COLETA/i.test(e.status);
+      h += `<div class="card"><div class="lin"><b>${esc(e.cliente)}</b><span class="tag ${nao ? 'nao' : 'ok'}">${nao ? 'Não entregue' : col ? 'Coleta' : 'Entregue'}</span></div>
+      <div class="sub">${col ? '' : 'Pedido ' + esc(e.pedido) + ' · deixou ' + e.qtd + ' · '}recolheu ${esc(e.recolhido)}</div></div>`; });
+  }
+  tela(h);
+}
+
+function abrir(i) {
+  ATUAL = DADOS.pendentes[i]; FOTO = null;
+  tela(`<div class="card"><div class="tit" style="margin-top:0">${esc(ATUAL.cliente)}</div>
+    <div id="erroGeral" class="aviso err" style="display:none"></div>
+    <table><tr><td>Pedido</td><td>${esc(ATUAL.pedido)}</td></tr><tr><td>Data</td><td>${esc(ATUAL.data)}</td></tr>
+    <tr><td>Cidade</td><td>${esc(ATUAL.cidade)}</td></tr><tr><td>Paletes programados</td><td>${ATUAL.qtd}</td></tr></table>
+    <label>Paletes deixados no cliente *</label><input id="dx" type="number" inputmode="numeric" min="0" step="1" value="${ATUAL.qtd}" oninput="mudouQtd()">
+    <div class="msgerro" id="dx_e"></div>
+    <div id="boxMot" style="display:none"><label>Motivo da diferença (recusa, entrega parcial...) *</label>
+    <input id="mo"><div class="msgerro" id="mo_e"></div></div>
+    <label>Paletes recolhidos no cliente *</label><input id="rc" type="number" inputmode="numeric" min="0" step="1" placeholder="Se não recolheu, coloque 0">
+    <div class="msgerro" id="rc_e"></div>
+    <label>Foto do pedido assinado *</label><input id="ft" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" capture="environment" onchange="lerFoto(this)">
+    <div class="msgerro" id="ft_e"></div><div class="foto" id="prev"></div>
+    <label>Observação (opcional)</label><input id="ob">
+    <button class="btn" onclick="confirmar()">Confirmar entrega</button>
+    <button class="btn btn3" onclick="naoEntregue()">Não entreguei</button>
+    <button class="btn btn2" onclick="lista()">Voltar</button></div>`);
+}
+function mudouQtd() { const v = document.getElementById('dx').value; document.getElementById('boxMot').style.display = (v !== '' && Number(v) !== ATUAL.qtd) ? 'block' : 'none'; erroCampo('dx', ''); }
+
+function lerFoto(inp) {
+  erroCampo('ft', ''); const f = inp.files && inp.files[0]; if (!f) { FOTO = null; return; }
+  const img = new Image(), url = URL.createObjectURL(f);
+  img.onload = () => {
+    const max = 1400, k = Math.min(1, max / Math.max(img.width, img.height));
+    const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const d = c.toDataURL('image/jpeg', 0.75); FOTO = { dados: d.split(',')[1], tipo: 'image/jpeg' };
+    document.getElementById('prev').innerHTML = '<img src="' + d + '" alt="Foto do pedido">'; URL.revokeObjectURL(url);
+  };
+  img.onerror = () => { FOTO = null; erroCampo('ft', 'Não consegui ler essa foto. Tire de novo.'); };
+  img.src = url;
+}
+const inteiro = v => v !== '' && /^\d+$/.test(String(v).trim());
+
+async function confirmar() {
+  const dx = document.getElementById('dx').value, rc = document.getElementById('rc').value, mo = document.getElementById('mo').value.trim();
+  let ruim = erroCampo('dx', inteiro(dx) ? '' : 'Informe quantos paletes ficaram (0 ou mais).');
+  ruim = erroCampo('rc', inteiro(rc) ? '' : 'Preencha este campo. Se não recolheu, coloque 0.') || ruim;
+  const mudou = inteiro(dx) && Number(dx) !== ATUAL.qtd;
+  ruim = erroCampo('mo', mudou && !mo ? 'Informe o motivo da diferença.' : '') || ruim;
+  ruim = erroCampo('ft', FOTO ? '' : 'Tire a foto do pedido assinado.') || ruim;
+  if (ruim) return;
+  if (!confirm(`Confirmar?\n\n${ATUAL.cliente} - pedido ${ATUAL.pedido}\nDeixados: ${dx}\nRecolhidos: ${rc}`)) return;
+  carregando(true);
+  try {
+    const r = await chamar('pp_confirmar', TOKEN, { linha: ATUAL.linha, pedido: ATUAL.pedido, deixada: dx, recolhida: rc,
+      motivo: mudou ? mo : '', obs: document.getElementById('ob').value, foto: FOTO });
+    AVISO = { tipo: 'ok', txt: r }; await lista();
+  } catch (e) { falhou(e); }
+}
+
+function naoEntregue() {
+  tela(`<div class="card"><div class="tit" style="margin-top:0">Não entreguei</div>
+    <div class="sub">${esc(ATUAL.cliente)} · pedido ${esc(ATUAL.pedido)}</div>
+    <div id="erroGeral" class="aviso err" style="display:none"></div>
+    <label>Motivo *</label><textarea id="mo" rows="3" placeholder="Cliente fechado, recusou a carga..."></textarea>
+    <div class="msgerro" id="mo_e"></div>
+    <label>Foto (opcional)</label><input id="ft" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" capture="environment" onchange="lerFoto(this)">
+    <div class="msgerro" id="ft_e"></div><div class="foto" id="prev"></div>
+    <button class="btn btn3" onclick="enviarNao()">Registrar não entrega</button>
+    <button class="btn btn2" onclick="lista()">Voltar</button></div>`);
+  FOTO = null;
+}
+async function enviarNao() {
+  const mo = document.getElementById('mo').value.trim();
+  if (erroCampo('mo', mo ? '' : 'Informe o motivo.')) return;
+  carregando(true);
+  try { const r = await chamar('pp_naoEntregue', TOKEN, { linha: ATUAL.linha, pedido: ATUAL.pedido, motivo: mo, foto: FOTO });
+    AVISO = { tipo: 'ok', txt: r }; await lista(); } catch (e) { falhou(e); }
+}
+
+async function coleta() {
+  FOTO = null;
+  if (!CLIENTES) { carregando(true, 'Carregando clientes...'); try { CLIENTES = await chamar('pp_clientes', TOKEN); } catch (e) { return falhou(e); } carregando(false); }
+  tela(`<div class="card"><div class="tit" style="margin-top:0">Coleta avulsa</div>
+    <div class="sub">Use quando passar no cliente só para recolher paletes.</div>
+    <div id="erroGeral" class="aviso err" style="display:none"></div>
+    <label>Buscar cliente</label><input id="bu" placeholder="Digite parte do nome" oninput="filtrar()">
+    <label>Cliente *</label><select id="cl" size="6"></select><div class="msgerro" id="cl_e"></div>
+    <label>Paletes recolhidos *</label><input id="qt" type="number" inputmode="numeric" min="1" step="1">
+    <div class="msgerro" id="qt_e"></div>
+    <label>Foto (opcional)</label><input id="ft" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" capture="environment" onchange="lerFoto(this)">
+    <div class="msgerro" id="ft_e"></div><div class="foto" id="prev"></div>
+    <label>Observação (opcional)</label><input id="ob">
+    <button class="btn" onclick="enviarColeta()">Registrar coleta</button>
+    <button class="btn btn2" onclick="lista()">Voltar</button></div>`);
+  filtrar();
+}
+function filtrar() {
+  const t = (document.getElementById('bu').value || '').toUpperCase(), sel = document.getElementById('cl');
+  sel.innerHTML = ''; CLIENTES.filter(c => c.toUpperCase().includes(t)).slice(0, 200).forEach(c => { const o = document.createElement('option'); o.textContent = c; o.value = c; sel.appendChild(o); });
+}
+async function enviarColeta() {
+  const cl = document.getElementById('cl').value, qt = document.getElementById('qt').value;
+  let ruim = erroCampo('cl', cl ? '' : 'Escolha o cliente.');
+  ruim = erroCampo('qt', inteiro(qt) && Number(qt) > 0 ? '' : 'Informe quantos paletes recolheu.') || ruim;
+  if (ruim) return;
+  if (!confirm(`Confirmar coleta?\n\n${cl}\nRecolhidos: ${qt}`)) return;
+  carregando(true);
+  try { const r = await chamar('pp_coleta', TOKEN, { cliente: cl, qtd: qt, obs: document.getElementById('ob').value, foto: FOTO });
+    AVISO = { tipo: 'ok', txt: r }; await lista(); } catch (e) { falhou(e); }
+}
+
+if (TOKEN) lista(); else telaLogin();
+</script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});</script>
+</body>
+</html>
