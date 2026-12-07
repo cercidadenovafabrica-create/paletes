@@ -1,7 +1,7 @@
 {
-  "name": "Paletes CCN - Cerâmica Cidade Nova",
-  "short_name": "Paletes CCN",
-  "description": "Registro de entregas e paletes dos motoristas",
+  "name": "CCN - Cerâmica Cidade Nova",
+  "short_name": "CCN",
+  "description": "Entregas, paletes e coletas dos motoristas da Cerâmica Cidade Nova",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
