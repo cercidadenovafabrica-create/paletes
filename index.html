@@ -39,12 +39,16 @@
   .btn3{background:#fff;color:#B3151B;border:1px solid #E9A3A5;font-weight:normal}
   .tit{font-size:16px;font-weight:bold;color:var(--tx);margin:18px 0 8px}
   .aviso{padding:12px 14px;border-radius:12px;margin-bottom:12px;font-size:15px}
-  .aviso.ok{background:#E3F4E6;color:#1E5E2C} .aviso.err{background:#FDE3E3;color:#8E1216}
+  .aviso.ok{background:#E3F4E6;color:#1E5E2C} .aviso.espera{background:#FFF1D6;color:#7A4F00} .aviso.err{background:#FDE3E3;color:#8E1216}
   .foto img{max-width:100%;border-radius:10px;margin-top:8px}
   .vazio{color:var(--ci);text-align:center;padding:20px}
   table{width:100%;font-size:15px;border-collapse:collapse} td{padding:6px 0;border-bottom:1px solid #F0ECE6} td:last-child{text-align:right;font-weight:bold}
   .boasvindas{text-align:center;padding:22px 16px 6px} .boasvindas svg{width:150px;height:auto}
   .boasvindas p{color:var(--ci);margin:10px 0 0;font-size:14px}
+  .espera{background:#FFF1D6;color:#8A5A00}
+  .fila{background:#FFF7E8;border:1px solid #F3D9A4;border-radius:14px;padding:14px;margin-bottom:12px}
+  .fila b{color:#7A4F00} .fila .sub{color:#7A5A1E} .fila .btn{margin-top:10px;padding:12px}
+  .offline{background:#EDEBE7;color:#4a4b4e;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:14px}
   .carregando{position:fixed;inset:0;background:rgba(246,244,241,.85);display:none;align-items:center;justify-content:center;font-size:17px;color:var(--pri);font-weight:bold}
 </style>
 </head>
@@ -73,16 +77,75 @@ async function chamar(fn, ...args) {
   try {
     r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ acao: fn, args: args }) });
-  } catch (e) { throw new Error('Sem internet. Confira o sinal e tente de novo.'); }
+  } catch (e) { const x = new Error('Sem internet. Confira o sinal e tente de novo.'); x.rede = true; throw x; }
   let j;
-  try { j = await r.json(); } catch (e) { throw new Error('O servidor não respondeu. Tente de novo.'); }
+  try { j = await r.json(); } catch (e) { const x = new Error('O servidor não respondeu. Tente de novo.'); x.rede = true; throw x; }
   if (!j.ok) throw new Error(j.erro || 'Erro ao enviar.');
   return j.dados;
 }
+
+// ===== MODO SEM INTERNET =====
+function novoUid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 10); }
+function idb() {
+  return new Promise((ok, falha) => {
+    const r = indexedDB.open('ccn', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('fila', { keyPath: 'uid' });
+    r.onsuccess = () => ok(r.result); r.onerror = () => falha(r.error);
+  });
+}
+async function filaTodos() {
+  try { const db = await idb(); return await new Promise(ok => { const q = db.transaction('fila').objectStore('fila').getAll(); q.onsuccess = () => ok((q.result || []).sort((a, b) => a.criado - b.criado)); q.onerror = () => ok([]); }); }
+  catch (e) { return []; }
+}
+async function filaPor(item) { const db = await idb(); return new Promise((ok, f) => { const t = db.transaction('fila', 'readwrite'); t.objectStore('fila').put(item); t.oncomplete = ok; t.onerror = () => f(t.error); }); }
+async function filaTirar(uid) { const db = await idb(); return new Promise(ok => { const t = db.transaction('fila', 'readwrite'); t.objectStore('fila').delete(uid); t.oncomplete = ok; t.onerror = ok; }); }
+function salvarCache(chave, valor) { try { localStorage.setItem(chave, JSON.stringify({ quando: Date.now(), valor: valor })); } catch (e) {} }
+function lerCache(chave) { try { return JSON.parse(localStorage.getItem(chave) || 'null'); } catch (e) { return null; } }
+function hora(ms) { const d = new Date(ms); return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+
+// Envia ou guarda no celular. Devolve a mensagem para mostrar.
+async function enviarOuGuardar(acao, dados, resumo) {
+  dados.uid = novoUid(); dados.quando = new Date().toISOString();
+  try {
+    return await chamar(acao, TOKEN, dados);
+  } catch (e) {
+    if (!e.rede) throw e;
+    dados.offline = true;
+    await filaPor({ uid: dados.uid, acao: acao, dados: dados, resumo: resumo, criado: Date.now(), erro: '' });
+    return 'Sem internet: o lançamento ficou guardado no celular e será enviado quando o sinal voltar.';
+  }
+}
+
+let ENVIANDO = false;
+async function enviarFila(mostrar) {
+  if (ENVIANDO || !TOKEN) return;
+  ENVIANDO = true; let enviados = 0, msgErro = '';
+  try {
+    for (const it of await filaTodos()) {
+      try { await chamar(it.acao, TOKEN, it.dados); await filaTirar(it.uid); enviados++; }
+      catch (e) {
+        if (e.rede) { msgErro = 'Ainda sem internet.'; break; }
+        if (/já foi baixada/i.test(e.message)) { await filaTirar(it.uid); enviados++; continue; }
+        if (/sessão expirou/i.test(e.message)) { msgErro = e.message; break; }
+        it.erro = e.message; await filaPor(it);
+      }
+    }
+  } finally { ENVIANDO = false; }
+  if (enviados) { AVISO = { tipo: 'ok', txt: enviados + ' lançamento(s) guardado(s) foram enviados para a planilha.' }; }
+  else if (mostrar && msgErro) { AVISO = { tipo: 'err', txt: msgErro }; }
+  return enviados;
+}
+async function descartar(uid) {
+  if (!confirm('Descartar este lançamento guardado? Ele não será enviado.')) return;
+  await filaTirar(uid); await lista();
+}
+async function enviarAgora() { carregando(true, 'Enviando...'); await enviarFila(true); carregando(false); await lista(); }
+window.addEventListener('online', async () => { if (TOKEN && await enviarFila(false)) lista(); });
+
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function carregando(on, txt) { const c = document.getElementById('carr'); c.textContent = txt || 'Enviando...'; c.style.display = on ? 'flex' : 'none'; }
 function tela(html) { document.getElementById('tela').innerHTML = html; window.scrollTo(0, 0); }
-function avisoHtml() { if (!AVISO) return ''; const a = AVISO; AVISO = null; return '<div class="aviso ' + a.tipo + '">' + esc(a.txt) + '</div>'; }
+function avisoHtml() { if (!AVISO) return ''; const a = AVISO; AVISO = null; return '<div class="aviso ' + (/^Sem internet/.test(a.txt) ? 'espera' : a.tipo) + '">' + esc(a.txt) + '</div>'; }
 function erroCampo(id, txt) {
   const el = document.getElementById(id), m = document.getElementById(id + '_e');
   if (el) el.classList.toggle('erro', !!txt); if (m) m.textContent = txt || '';
@@ -119,18 +182,40 @@ async function entrar() {
     await lista();
   } catch (e) { falhou(e); }
 }
-function sair() { TOKEN = null; try { localStorage.removeItem('pp_token'); localStorage.removeItem('pp_mot'); } catch (e) {} telaLogin(); }
+async function sair() {
+  const n = (await filaTodos()).length;
+  if (n && !confirm('Há ' + n + ' lançamento(s) ainda não enviados. Se sair agora, eles serão perdidos. Sair mesmo assim?')) return;
+  if (n) { for (const it of await filaTodos()) await filaTirar(it.uid); }
+  TOKEN = null; try { localStorage.removeItem('pp_token'); localStorage.removeItem('pp_mot'); localStorage.removeItem('pp_lista'); } catch (e) {} telaLogin(); }
 
 async function lista() {
   carregando(true, 'Carregando...');
-  try { DADOS = await chamar('pp_listar', TOKEN); } catch (e) { return falhou(e); }
+  if ((await filaTodos()).length) await enviarFila(false);
+  let semRede = null;
+  try { DADOS = await chamar('pp_listar', TOKEN); salvarCache('pp_lista', DADOS); }
+  catch (e) {
+    if (!e.rede) return falhou(e);
+    const c = lerCache('pp_lista');
+    if (!c) { carregando(false); tela('<div class="card vazio">Sem internet e sem lista salva neste celular. Abra o app com internet uma vez para guardar as entregas.</div><button class="btn btn2" onclick="lista()">Tentar de novo</button>'); return; }
+    DADOS = c.valor; semRede = c.quando;
+  }
   carregando(false);
   MOT = DADOS.motorista;
   document.getElementById('quem').textContent = MOT;
   document.getElementById('sair').style.display = 'block';
   document.querySelector('header').style.display = 'flex';
-  const p = DADOS.pendentes, f = DADOS.feitas;
-  let h = avisoHtml() + `<div class="tit" style="margin-top:4px">Minhas entregas (${p.length})</div>`;
+  const fila = await filaTodos();
+  const baixadas = {}; fila.forEach(it => { if (it.dados && it.dados.linha) baixadas[it.dados.linha + '|' + it.dados.pedido] = true; });
+  const p = DADOS.pendentes.filter(e => !baixadas[e.linha + '|' + e.pedido]), f = DADOS.feitas;
+  DADOS.visiveis = p;
+  let h = avisoHtml();
+  if (semRede) h += '<div class="offline">Sem internet. Mostrando a lista salva em ' + hora(semRede) + '.</div>';
+  if (fila.length) {
+    h += '<div class="fila"><b>' + fila.length + ' lançamento(s) aguardando envio</b><div class="sub">Serão enviados sozinhos quando o sinal voltar.</div>';
+    fila.forEach(it => { h += '<div class="sub">• ' + esc(it.resumo) + ' <small>(' + hora(it.criado) + ')</small>' + (it.erro ? '<br><span style="color:#B3151B">Não aceito: ' + esc(it.erro) + '</span> <a href="#" onclick="descartar(\'' + it.uid + '\');return false">descartar</a>' : '') + '</div>'; });
+    h += '<button class="btn" onclick="enviarAgora()">Enviar agora</button></div>';
+  }
+  h += `<div class="tit" style="margin-top:4px">Minhas entregas (${p.length})</div>`;
   if (!p.length) h += '<div class="card vazio">Nenhuma entrega programada para você.</div>';
   p.forEach((e, i) => h += `<div class="card ent" onclick="abrir(${i})"><div class="lin"><b>${esc(e.cliente)}</b><span class="tag pend">Pendente</span></div>
      <div class="sub">${esc(e.data)} · Pedido ${esc(e.pedido)} · ${esc(e.cidade)}<br>Deixar <b>${e.qtd}</b> paletes</div></div>`);
@@ -146,7 +231,7 @@ async function lista() {
 }
 
 function abrir(i) {
-  ATUAL = DADOS.pendentes[i]; FOTO = null;
+  ATUAL = DADOS.visiveis[i]; FOTO = null;
   tela(`<div class="card"><div class="tit" style="margin-top:0">${esc(ATUAL.cliente)}</div>
     <div id="erroGeral" class="aviso err" style="display:none"></div>
     <table><tr><td>Pedido</td><td>${esc(ATUAL.pedido)}</td></tr><tr><td>Data</td><td>${esc(ATUAL.data)}</td></tr>
@@ -192,8 +277,9 @@ async function confirmar() {
   if (!confirm(`Confirmar?\n\n${ATUAL.cliente} - pedido ${ATUAL.pedido}\nDeixados: ${dx}\nRecolhidos: ${rc}`)) return;
   carregando(true);
   try {
-    const r = await chamar('pp_confirmar', TOKEN, { linha: ATUAL.linha, pedido: ATUAL.pedido, deixada: dx, recolhida: rc,
-      motivo: mudou ? mo : '', obs: document.getElementById('ob').value, foto: FOTO });
+    const r = await enviarOuGuardar('pp_confirmar', { linha: ATUAL.linha, pedido: ATUAL.pedido, deixada: dx, recolhida: rc,
+      motivo: mudou ? mo : '', obs: document.getElementById('ob').value, foto: FOTO },
+      'Entrega ' + ATUAL.cliente + ' (pedido ' + ATUAL.pedido + '): deixou ' + dx + ', recolheu ' + rc);
     AVISO = { tipo: 'ok', txt: r }; await lista();
   } catch (e) { falhou(e); }
 }
@@ -214,13 +300,19 @@ async function enviarNao() {
   const mo = document.getElementById('mo').value.trim();
   if (erroCampo('mo', mo ? '' : 'Informe o motivo.')) return;
   carregando(true);
-  try { const r = await chamar('pp_naoEntregue', TOKEN, { linha: ATUAL.linha, pedido: ATUAL.pedido, motivo: mo, foto: FOTO });
+  try { const r = await enviarOuGuardar('pp_naoEntregue', { linha: ATUAL.linha, pedido: ATUAL.pedido, motivo: mo, foto: FOTO },
+      'Não entregue ' + ATUAL.cliente + ' (pedido ' + ATUAL.pedido + ')');
     AVISO = { tipo: 'ok', txt: r }; await lista(); } catch (e) { falhou(e); }
 }
 
 async function coleta() {
   FOTO = null;
-  if (!CLIENTES) { carregando(true, 'Carregando clientes...'); try { CLIENTES = await chamar('pp_clientes', TOKEN); } catch (e) { return falhou(e); } carregando(false); }
+  if (!CLIENTES) {
+    carregando(true, 'Carregando clientes...');
+    try { CLIENTES = await chamar('pp_clientes', TOKEN); salvarCache('pp_clientes', CLIENTES); }
+    catch (e) { const c = lerCache('pp_clientes'); if (e.rede && c) CLIENTES = c.valor; else return falhou(e); }
+    carregando(false);
+  }
   tela(`<div class="card"><div class="tit" style="margin-top:0">Coleta avulsa</div>
     <div class="sub">Use quando passar no cliente só para recolher paletes.</div>
     <div id="erroGeral" class="aviso err" style="display:none"></div>
@@ -246,7 +338,8 @@ async function enviarColeta() {
   if (ruim) return;
   if (!confirm(`Confirmar coleta?\n\n${cl}\nRecolhidos: ${qt}`)) return;
   carregando(true);
-  try { const r = await chamar('pp_coleta', TOKEN, { cliente: cl, qtd: qt, obs: document.getElementById('ob').value, foto: FOTO });
+  try { const r = await enviarOuGuardar('pp_coleta', { cliente: cl, qtd: qt, obs: document.getElementById('ob').value, foto: FOTO },
+      'Coleta ' + cl + ': recolheu ' + qt);
     AVISO = { tipo: 'ok', txt: r }; await lista(); } catch (e) { falhou(e); }
 }
 
